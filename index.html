@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b2a4a"><link rel="manifest" href="manifest.json"><title>Caneli Mimarlık Fuar CRM</title>
+<meta name="theme-color" content="#0b2a4a"><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><link rel="manifest" href="manifest.json"><title>Caneli Mimarlık Fuar CRM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#17212b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(135deg,#0b2a4a,#1769aa);color:#fff;padding:20px 16px;border-radius:0 0 24px 24px}.wrap{max-width:1000px;margin:auto;padding:16px}h1{margin:0;font-size:22px}.sub{opacity:.8;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat,.card,.faircard{background:#fff;border:1px solid #e5e9ee;border-radius:16px;padding:14px}.stat b{display:block;font-size:24px}.stat span,.meta{font-size:12px;color:#6b7785}
@@ -11,8 +11,8 @@ dialog{border:0;border-radius:20px;width:min(92%,520px);padding:0}dialog::backdr
 </style></head><body><header><div class="wrap"><h1>Caneli Mimarlık Fuar CRM</h1><div class="sub">Fuar bazlı müşteri ve satış takip</div></div></header>
 <main class="wrap"><section class="fairgrid" id="fairs"></section>
 <div class="stats"><div class="stat"><b id="total">0</b><span>Gösterilen firma</span></div><div class="stat"><b id="high">0</b><span>4–5 puan</span></div><div class="stat"><b id="today">0</b><span>Bugün takip</span></div><div class="stat"><b id="offer">0</b><span>Teklif</span></div><div class="stat"><b id="won">0</b><span>Kazanıldı</span></div></div>
-<div class="toolbar"><input id="q" placeholder="Firma, telefon, e-posta, stand..." oninput="render()"><select id="status" onchange="render()"><option value="">Tüm durumlar</option><option>Aranacak</option><option>Arandı</option><option>Görüşüldü</option><option>Teklif gönderildi</option><option>Teklif bekliyor</option><option>Olumlu</option><option>Olumsuz</option></select><button onclick="openForm()">＋ Firma</button></div>
-<div id="list" class="cards"></div></main><button class="fab" onclick="openForm()">＋</button>
+<div class="toolbar"><button class="light" onclick="document.getElementById('xlsxfile').click()">📥 Excel Yükle</button><button class="light" onclick="exportExcel()">📤 Excel İndir</button><input type="file" id="xlsxfile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this)"><input id="q" placeholder="Firma, telefon, e-posta, stand..." oninput="render()"><select id="status" onchange="render()"><option value="">Tüm durumlar</option><option>Aranacak</option><option>Arandı</option><option>Görüşüldü</option><option>Teklif gönderildi</option><option>Teklif bekliyor</option><option>Olumlu</option><option>Olumsuz</option></select><button onclick="openForm()">＋ Firma</button></div>
+<div class="meta" style="margin:8px 0">Excel başlıkları: Firma, Telefon, E-posta, Fuar, Stand, Sektör, Potansiyel, Durum, İlgili Kişi, Takip Tarihi, Notlar.</div><div id="list" class="cards"></div></main><button class="fab" onclick="openForm()">＋</button>
 <dialog id="dlg"><div class="modal"><h2 id="title">Yeni Firma</h2><form id="form" class="grid"><input type="hidden" id="id"><input id="company" required placeholder="Firma adı *">
 <div class="row"><input id="phone" placeholder="Telefon"><input id="email" type="email" placeholder="E-posta"></div><div class="row"><select id="fair"></select><input id="stand" placeholder="Hol / Stand"></div><div class="row"><input id="sector" placeholder="Sektör"><select id="score"><option value="5">★★★★★ Çok yüksek</option><option value="4">★★★★☆ Yüksek</option><option value="3">★★★☆☆ Orta</option><option value="2">★★☆☆☆ Düşük</option><option value="1">★☆☆☆☆ Çok düşük</option></select></div>
 <div class="row"><select id="st"><option>Aranacak</option><option>Arandı</option><option>Görüşüldü</option><option>Teklif gönderildi</option><option>Teklif bekliyor</option><option>Olumlu</option><option>Olumsuz</option></select><input id="follow" type="date"></div><input id="person" placeholder="İlgili kişi"><textarea id="notes" placeholder="Görüşme / satış notu"></textarea><div class="right"><button type="button" class="light" onclick="dlg.close()">İptal</button> <button>Kaydet</button></div></form></div></dialog>
@@ -23,5 +23,48 @@ function render(){let q=$('q').value.toLowerCase(),s=$('status').value,t=new Dat
 $('list').innerHTML=a.length?a.map(x=>`<article class="card"><div class="top"><div><div class="name">${esc(x.company)}</div><div class="meta">${esc(x.fair)} · ${esc(x.stand)} · ${esc(x.sector)}</div><span class="pill">${esc(x.status)}</span></div><div class="stars">${'★'.repeat(+x.score)}${'☆'.repeat(5-+x.score)}</div></div><div class="meta" style="margin-top:8px">${esc(x.phone)} ${x.email?'· '+esc(x.email):''}</div><div class="actions">${x.phone?`<a href="tel:${esc(x.phone)}">📞 Ara</a><a href="https://wa.me/${x.phone.replace(/\\D/g,'')}" target="_blank">💬 WhatsApp</a>`:''}${x.email?`<a href="mailto:${esc(x.email)}">✉️ Mail</a>`:''}<button onclick="edit('${x.id}')">Düzenle</button></div></article>`).join(''):'<div class="card" style="text-align:center;color:#6b7785">Bu fuarda kayıt yok.</div>'}
 function openForm(x){$('title').textContent=x?'Firmayı Düzenle':'Yeni Firma';['id','company','phone','email','fair','stand','sector','score','follow','person','notes'].forEach(k=>$(k).value=x?.[k]||'');$('score').value=x?.score||5;$('st').value=x?.status||'Aranacak';$('dlg').showModal()}
 $('form').onsubmit=e=>{e.preventDefault();let x={id:$('id').value||crypto.randomUUID()};['company','phone','email','fair','stand','sector','score','follow','person','notes'].forEach(k=>x[k]=$(k).value.trim());x.status=$('st').value;let i=data.findIndex(y=>y.id===x.id);i<0?data.unshift(x):data[i]=x;localStorage.setItem(K,JSON.stringify(data));render();$('dlg').close()};function edit(id){openForm(data.find(x=>x.id===id))}
+
+function norm(v){return String(v??'').trim()}
+function importExcel(input){
+ const file=input.files&&input.files[0]; if(!file)return;
+ const reader=new FileReader();
+ reader.onload=function(e){
+  try{
+   const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+   const ws=wb.Sheets[wb.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+   if(!rows.length){alert('Excel dosyasında veri bulunamadı.');return}
+   let added=0, updated=0;
+   rows.forEach((r,i)=>{
+    const get=(...keys)=>{for(const k of keys){if(r[k]!==undefined)return norm(r[k]); const found=Object.keys(r).find(x=>x.toLowerCase().trim()===k.toLowerCase().trim());if(found)return norm(r[found]);}return ''};
+    const company=get('Firma','Firma Adı','Şirket','Company','company');
+    if(!company)return;
+    const phone=get('Telefon','Telefon No','Phone','phone');
+    const email=get('E-posta','Eposta','Email','E-mail','email');
+    const fairName=get('Fuar','Fair','fair')||fair;
+    const stand=get('Stand','Stand No','Hol / Stand','stand');
+    const sector=get('Sektör','Sector','sector');
+    const score=get('Potansiyel','Puan','Score','score')||'3';
+    const status=get('Durum','Satış Durumu','Status','status')||'Aranacak';
+    const person=get('İlgili Kişi','Yetkili','Person','person');
+    const follow=get('Takip Tarihi','Takip','Follow','follow');
+    const notes=get('Not','Notlar','Notes','notes');
+    const existing=data.find(x=>x.company.toLowerCase()===company.toLowerCase() && x.fair.toLowerCase()===fairName.toLowerCase());
+    const x={id:existing?existing.id:crypto.randomUUID(),company,phone,email,fair:fairName,stand,sector,score:Math.min(5,Math.max(1,parseInt(score)||3)),status,follow,person,notes};
+    if(existing){Object.assign(existing,x);updated++}else{data.push(x);added++}
+   });
+   localStorage.setItem(K,JSON.stringify(data));render();
+   alert(`Excel aktarıldı.\\nYeni: ${added}\\nGüncellenen: ${updated}`);
+  }catch(err){alert('Excel okunamadı: '+err.message)}
+  input.value='';
+ };
+ reader.readAsArrayBuffer(file);
+}
+function exportExcel(){
+ const rows=data.map(x=>({'Firma':x.company,'Telefon':x.phone,'E-posta':x.email,'Fuar':x.fair,'Hol / Stand':x.stand,'Sektör':x.sector,'Potansiyel':x.score,'Durum':x.status,'İlgili Kişi':x.person,'Takip Tarihi':x.follow,'Notlar':x.notes}));
+ const ws=XLSX.utils.json_to_sheet(rows); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Caneli CRM');
+ XLSX.writeFile(wb,'caneli-fuar-crm.xlsx');
+}
 init();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+
 </script></body></html>
