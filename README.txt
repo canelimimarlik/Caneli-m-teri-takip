@@ -1,1 +1,1 @@
-Caneli CRM ilk sürüm. index.html dosyasını HTTPS çalışan bir web sunucusuna yükleyip telefondan açabilirsiniz. Veriler cihazdaki localStorage'da tutulur.
+Vercel/GitHub için hazır. index.html, manifest.json ve sw.js dosyalarını mevcut projenizin yerine yükleyin ve yeniden Deploy edin. İlk açılışta SILMO 2025 50 firma otomatik gelir. Veriler cihazdaki localStorage'da tutulur.
