@@ -1,1 +1,1 @@
-Vercel/GitHub için hazır. index.html, manifest.json ve sw.js dosyalarını mevcut projenizin yerine yükleyin ve yeniden Deploy edin. İlk açılışta SILMO 2025 50 firma otomatik gelir. Veriler cihazdaki localStorage'da tutulur.
+V3: SILMO 2025 50 firma + WoodTech 2026 resmi listeden doğrulanan başlangıç kayıtları. UNICERA 2026 ve ISAF 2026/2025 fuarları uygulamada hazır kategori olarak bulunur; doğrulanmış katılımcı listeleri ayrı içe aktarılmalıdır. index.html, manifest.json, sw.js dosyalarını GitHub repo'nuzda değiştirip Vercel'i yeniden deploy edin.
