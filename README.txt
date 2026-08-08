@@ -1,0 +1,1 @@
+Caneli CRM ilk sürüm. index.html dosyasını HTTPS çalışan bir web sunucusuna yükleyip telefondan açabilirsiniz. Veriler cihazdaki localStorage'da tutulur.

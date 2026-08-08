@@ -1,0 +1,45 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2a4a"><title>Caneli CRM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#17212b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#0b2a4a,#1769aa);color:white;padding:22px 18px;border-radius:0 0 24px 24px}
+h1{margin:0;font-size:23px}.wrap{max-width:850px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-5px}
+.stat,.card{background:white;border:1px solid #e5e9ee;border-radius:16px;padding:15px}.stat b{display:block;font-size:25px}.stat span,.meta{color:#6b7785;font-size:12px}
+.toolbar{display:flex;gap:8px;margin:18px 0 10px}.toolbar input{flex:1;padding:13px;border:1px solid #ddd;border-radius:12px}
+button,a{border:0;border-radius:11px;padding:11px 13px;background:#0b2a4a;color:white;text-decoration:none;font-weight:700;cursor:pointer}
+.cards{display:grid;gap:10px}.top{display:flex;justify-content:space-between}.name{font-weight:800}.stars{letter-spacing:1px}
+.pill{display:inline-block;margin-top:8px;padding:5px 8px;border-radius:99px;background:#edf4fa;color:#1769aa;font-size:11px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions a,.actions button{font-size:12px;padding:9px 10px}
+.fab{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;font-size:25px}
+dialog{border:0;border-radius:20px;width:min(92%,500px);padding:0}dialog::backdrop{background:#071a2a99}.modal{padding:20px}
+.grid{display:grid;gap:10px}.grid input,.grid select,.grid textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit}.grid textarea{min-height:80px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.right{text-align:right}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div class="wrap"><h1>Caneli CRM</h1><div style="opacity:.8;font-size:13px">Fuar & müşteri takip</div></div></header>
+<main class="wrap">
+<div class="stats"><div class="stat"><b id="total">0</b><span>Toplam firma</span></div><div class="stat"><b id="today">0</b><span>Bugün aranacak</span></div><div class="stat"><b id="offer">0</b><span>Teklif bekliyor</span></div><div class="stat"><b id="won">0</b><span>Kazanılan</span></div></div>
+<div class="toolbar"><input id="q" placeholder="Firma, fuar veya sektör ara..." oninput="render()"><button onclick="openForm()">＋ Firma</button></div>
+<div id="list" class="cards"></div></main>
+<button class="fab" onclick="openForm()">＋</button>
+<dialog id="dlg"><div class="modal"><h2 id="title">Yeni Firma</h2><form id="form" class="grid">
+<input type="hidden" id="id"><input id="company" required placeholder="Firma adı *">
+<div class="row"><input id="phone" placeholder="Telefon"><input id="email" type="email" placeholder="E-posta"></div>
+<div class="row"><input id="fair" placeholder="Fuar"><input id="sector" placeholder="Sektör"></div>
+<div class="row"><select id="score"><option value="5">★★★★★ Çok yüksek</option><option value="4">★★★★☆ Yüksek</option><option value="3">★★★☆☆ Orta</option><option value="2">★★☆☆☆ Düşük</option><option value="1">★☆☆☆☆ Çok düşük</option></select>
+<select id="status"><option>Aranacak</option><option>Arandı</option><option>Görüşüldü</option><option>Teklif gönderildi</option><option>Teklif bekleniyor</option><option>Olumlu</option><option>Olumsuz</option></select></div>
+<div class="row"><input id="follow" type="date"><input id="person" placeholder="İlgili kişi"></div>
+<textarea id="notes" placeholder="Notlar"></textarea><div class="right"><button type="button" onclick="dlg.close()">İptal</button> <button>Kaydet</button></div>
+</form></div></dialog>
+<script>
+const K='caneli_crm_v1';let data=JSON.parse(localStorage.getItem(K)||'[]');
+const $=x=>document.getElementById(x);const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+function render(){let q=$('q').value.toLowerCase(),a=data.filter(x=>(x.company+' '+x.fair+' '+x.sector+' '+x.person+' '+x.status).toLowerCase().includes(q)),t=new Date().toISOString().slice(0,10);
+$('total').textContent=data.length;$('today').textContent=data.filter(x=>x.follow===t).length;$('offer').textContent=data.filter(x=>x.status==='Teklif bekliyor').length;$('won').textContent=data.filter(x=>x.status==='Olumlu').length;
+$('list').innerHTML=a.length?a.map(x=>`<article class="card"><div class="top"><div><div class="name">${esc(x.company)}</div><div class="meta">${esc(x.sector)} ${x.fair?'· '+esc(x.fair):''}</div><span class="pill">${esc(x.status)}</span></div><div class="stars">${'★'.repeat(+x.score)}${'☆'.repeat(5-+x.score)}</div></div><div class="meta">${x.person?esc(x.person)+' · ':''}${x.follow?'Takip: '+x.follow:''}</div><div class="actions">${x.phone?`<a href="tel:${esc(x.phone)}">📞 Ara</a><a href="https://wa.me/${x.phone.replace(/\D/g,'')}" target="_blank">💬 WhatsApp</a>`:''}${x.email?`<a href="mailto:${esc(x.email)}">✉️ E-posta</a>`:''}<button onclick="edit('${x.id}')">Düzenle</button><button onclick="del('${x.id}')">Sil</button></div></article>`).join(''):'<div class="card" style="text-align:center;color:#6b7785">Henüz firma yok. ＋ Firma ile ekleyin.</div>'}
+function save(){localStorage.setItem(K,JSON.stringify(data));render()}
+function openForm(x){$('title').textContent=x?'Firmayı Düzenle':'Yeni Firma';['id','company','phone','email','fair','sector','score','status','follow','person','notes'].forEach(k=>$(k).value=x?.[k]||'');$('score').value=x?.score||5;$('status').value=x?.status||'Aranacak';$('dlg').showModal()}
+$('form').onsubmit=e=>{e.preventDefault();let x={id:$('id').value||crypto.randomUUID()};['company','phone','email','fair','sector','score','status','follow','person','notes'].forEach(k=>x[k]=$(k).value.trim());let i=data.findIndex(y=>y.id===x.id);i<0?data.unshift(x):data[i]=x;save();$('dlg').close()}
+function edit(id){openForm(data.find(x=>x.id===id))}function del(id){if(confirm('Firma silinsin mi?')){data=data.filter(x=>x.id!==id);save()}}
+render();
+</script></body></html>
